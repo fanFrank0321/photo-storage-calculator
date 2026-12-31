@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How many photos make up 1 GB? | Go Cleaner</title>
+  <style>
+* { box-sizing: border-box }
+:root { color-scheme: light; --ink: #28281f; --rust: #984324; --rule: #c9bda9; --sage: #375f53 }
+body { margin: 0; background: #f8f3e9; color: var(--ink); font: 1rem/1.52 system-ui, sans-serif }
+main { max-width: 46rem; margin: auto; padding: clamp(1rem,5vw,3rem) clamp(1.15rem,4vw,2.6rem) }
+header, .control, footer { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .45rem 1rem }
+header { border-bottom: 1px solid var(--ink); padding-bottom: .8rem; font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase }
+header span { color: var(--rust) }
+h1 { font: 500 clamp(2.25rem,7vw,3.8rem)/1.03 Georgia,serif; text-wrap: balance; margin: .6em 0 .35em; letter-spacing: -.035em }
+p { margin: .7rem 0; max-width: 60ch }
+.control { margin-top: 1.7rem; font-weight: 650 }
+output, strong, .detail { font-variant-numeric: tabular-nums }
+output { color: var(--rust); font-size: 1.27rem }
+input { width: 100%; margin: 0; height: 2.8rem; accent-color: var(--rust); cursor: pointer }
+.result { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr auto; align-items: baseline; padding: .9rem 0 1.1rem; gap: .25rem 1rem }
+h2 { font-size: 1rem; margin: 0; font-weight: 600 }
+strong { font: 500 2.2rem/1.05 Georgia,serif; color: var(--rust); font-variant-numeric: lining-nums tabular-nums }
+small { font: .88rem system-ui,sans-serif }
+.detail, .track { grid-column: 1/-1 }
+.detail, .note { color: #585548; font-size: .9rem }
+.track { height: .65rem; background: #ded7c9; margin-top: .45rem }
+.track i { display: block; height: 100%; background: var(--rust) }
+.result + .result i { background: var(--sage) }
+.result + .result strong { color: var(--sage) }
+#explain { padding: 1rem 0 0; border-top: 1px solid var(--ink); font-weight: 600; margin: 0 }
+footer { margin-top: 1.4rem; align-items: center }
+a, button { color: var(--rust); font: 600 .95rem/1.4 system-ui,sans-serif; text-underline-offset: .22em }
+button { background: none; border: 1px solid var(--rule); padding: .7rem 1rem; cursor: pointer; border-radius: .3rem }
+a:hover, button:hover { color: var(--ink) }
+:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px }
+@media(max-width: 28rem) {
+  .result { grid-template-columns: 1fr; gap: .2rem }
+  .control { margin-top: 1.1rem }
+  footer a { padding-block: .6rem }
+  header { letter-spacing: .05em }
+}
+  </style>
+</head>
+<body>
+<main>
+  <header>Go Cleaner <span>Photo storage</span></header>
+  <h1>How many photos make up 1 GB?</h1>
+  <p>Set the size of one photo. Watch what happens to the last megabyte when you round to whole photos.</p>
+  <div class="control">
+    <label for="amount">Average photo size</label>
+    <output for="amount" id="value">3 MB</output>
+  </div>
+  <input id="amount" type="range" min="0.5" max="12" step="0.5" value="3">
+  <noscript>Enable JavaScript to calculate these estimates locally.</noscript>
+  <div id="results" aria-live="polite" aria-atomic="true" hidden>
+    <section class="result">
+      <h2>Fit in 1 GB</h2>
+      <strong><span id="amount0"></span> <small>photos</small></strong>
+      <div class="detail"></div>
+      <div aria-hidden="true" class="track"><i></i></div>
+    </section>
+    <section class="result">
+      <h2>To free 1 GB</h2>
+      <strong><span id="amount1"></span> <small>photos</small></strong>
+      <div class="detail"></div>
+      <div aria-hidden="true" class="track"><i></i></div>
+    </section>
+    <p id="explain"></p>
+  </div>
+  <p class="note">The estimate uses 1 GB = 1,000 MB. Real files vary. Check the selected files’ total size and any backups before deleting. Space may stay in Trash.</p>
+  <footer>
+    <a href="https://www.thetopcleaner.com/tools/photo-storage-calculator/?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=go_cleaner_android_cleanup&amp;utm_content=photo_rounding_demo#how-many-photos-to-delete" rel="nofollow noopener">Plan for a different storage goal ↗</a>
+    <button type="button">Reset</button>
+  </footer>
+</main>
+<script type="module">
+/*
+MIT License
+
+Copyright (c) 2026 fanFrank0321
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+// Inlined from src/photo-storage.mjs for offline use.
+const MB_PER_GB = 1000;
+
+function checkAmount(value, name, minimum = 0) {
+  if (!Number.isFinite(value) || value < minimum || value > Number.MAX_SAFE_INTEGER) {
+    throw new RangeError(name + ' must be between ' + minimum + ' and ' + Number.MAX_SAFE_INTEGER);
+  }
+}
+
+function estimateCount(gigabytes, averageMB, round) {
+  checkAmount(gigabytes, 'Storage in GB');
+  checkAmount(averageMB, 'Average photo size in MB', 0.001);
+
+  const ratio = gigabytes * MB_PER_GB / averageMB;
+  // Correct floating-point noise at whole-photo boundaries, e.g. 9 / 0.036.
+  const tolerance = Math.min(ratio * Number.EPSILON * 2, 1e-7);
+  const nearest = Math.round(ratio);
+  const adjusted = Math.abs(ratio - nearest) <= tolerance ? nearest : ratio;
+  const count = round(adjusted);
+  if (!Number.isSafeInteger(count)) {
+    throw new RangeError('Estimated photo count is too large');
+  }
+  return count;
+}
+
+export function photosThatFit(freeGB, averageMB) {
+  return estimateCount(freeGB, averageMB, Math.floor);
+}
+
+export function photosToRemove(targetGB, averageMB) {
+  const count = estimateCount(targetGB, averageMB, Math.ceil);
+  return targetGB > 0 ? Math.max(1, count) : 0;
+}
+
+export function storageMB(photoCount, averageMB) {
+  if (!Number.isSafeInteger(photoCount) || photoCount < 0) {
+    throw new RangeError('Photo count must be a nonnegative safe integer');
+  }
+  checkAmount(averageMB, 'Average photo size in MB', 0.001);
+  const total = photoCount * averageMB;
+  checkAmount(total, 'Estimated size in MB');
+  return total;
+}
+
+const slider = document.querySelector('#amount');
+const message = document.querySelector('#explain');
+const rows = document.querySelectorAll('.result');
+function row(index, label, number, detail, fraction) {
+  const r = rows[index];
+  r.querySelector('h2').textContent = label;
+  r.querySelector('strong span').textContent = number;
+  r.querySelector('.detail').textContent = detail;
+  r.querySelector('i').style.width = (fraction * 100) + '%';
+}
+
+function render() {
+  const value = slider.valueAsNumber;
+  const display = value + ' MB';
+  document.querySelector('output').value = display;
+  slider.setAttribute('aria-valuetext', display);
+  const fit = photosThatFit(1, value);
+  const remove = photosToRemove(1, value);
+  const used = storageMB(fit, value);
+  const freed = storageMB(remove, value);
+  row(0, 'Fit in 1 GB', fit, used + ' MB in total', fit / 2000);
+  row(1, 'To free at least 1 GB', remove, freed + ' MB in total', remove / 2000);
+  message.textContent = fit === remove
+    ? 'An exact fit. Both estimates use the same number of photos.'
+    : 'The first group leaves ' + (1000 - used) + ' MB unused. One more photo takes the total to ' + freed + ' MB.';
+  document.querySelector('#results').hidden = false;
+}
+
+slider.addEventListener('input', render);
+document.querySelector('button').addEventListener('click', () => {
+  slider.value = slider.defaultValue;
+  render();
+  slider.focus();
+});
+render();
+</script>
+</body>
+</html>

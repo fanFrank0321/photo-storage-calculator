@@ -4,6 +4,12 @@ How many photos fit in 1 GB? At 3 MB per photo, 333 fit. If you want to free up 
 
 This JavaScript calculator uses the same three estimates as Go Cleaner's photo storage tool. [Try the calculator on Go Cleaner](https://www.thetopcleaner.com/tools/photo-storage-calculator/?utm_source=github&utm_medium=referral&utm_campaign=go_cleaner_android_cleanup&utm_content=photo_storage_readme) or run the examples locally with Node.js.
 
+## Try the offline demo
+
+Adjust the average photo size to compare how many whole photos fit in 1 GB with how many would free at least 1 GB.
+
+Open [How many photos make up 1 GB?](examples/one-gigabyte.html) on GitHub, choose **Download raw file**, then open the saved HTML file in a browser. The file contains the calculator code and works offline. The link to Go Cleaner needs an internet connection.
+
 ## Run it locally
 
 Use Node.js 22 or later. There are no dependencies to install.
